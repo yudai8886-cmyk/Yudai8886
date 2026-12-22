@@ -370,6 +370,36 @@
 
     .icon-sm { width: 15px; height: 15px; flex-shrink: 0; }
     .icon-md { width: 18px; height: 18px; flex-shrink: 0; }
+
+    /* Prevent mobile browser scroll/bounce while dragging image inside preview frame or erasing */
+    .canvas-pan-lock {
+      touch-action: none !important;
+      overscroll-behavior: contain;
+      cursor: grab;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    .canvas-pan-lock:active {
+      cursor: grabbing;
+    }
+
+    /* Mobile Floating Sticky Mini-Preview (auto-appears when scrolling controls on narrow screens) */
+    #mobilePipPreview {
+      position: fixed;
+      left: 0.75rem;
+      right: 0.75rem;
+      top: 5.5rem;
+      z-index: 40;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    #mobilePipPreview.pip-hidden {
+      opacity: 0;
+      transform: translateY(-10px);
+      pointer-events: none;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -418,6 +448,23 @@
       </div>
     </div>
   </header>
+
+  <!-- Mobile Floating Mini-Preview (visible on <lg when main canvas is scrolled out of view) -->
+  <div id="mobilePipPreview" class="lg:hidden pip-hidden ui-panel p-2 flex flex-col gap-1.5" style="background: color-mix(in srgb, var(--bg-surface) 92%, transparent);">
+    <div class="flex items-center justify-between gap-2 px-1">
+      <div class="flex items-center gap-1.5 min-w-0">
+        <span class="ui-dot-ok"></span>
+        <span class="text-[11px] font-medium ui-text-primary truncate">实时吸顶预览（可拖拽构图）</span>
+      </div>
+      <div class="flex items-center gap-1 shrink-0">
+        <button id="btnPipToggleSize" type="button" class="ui-btn px-2 py-0.5 rounded text-[10px] font-medium">放大</button>
+        <button id="btnPipClose" type="button" class="ui-btn px-2 py-0.5 rounded text-[10px] font-medium">收起</button>
+      </div>
+    </div>
+    <div id="pipCanvasWrap" class="checkerboard rounded-lg overflow-hidden flex items-center justify-center" style="height: 190px; transition: height 0.2s ease;">
+      <canvas id="mobilePipCanvas" class="max-w-full max-h-full w-auto h-auto object-contain canvas-pan-lock"></canvas>
+    </div>
+  </div>
 
   <!-- Main Content -->
   <main class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
@@ -1271,6 +1318,9 @@
       brushMode: 'erase',
       isDrawingErase: false,
       isPanningFrame: false,
+      pipDismissed: false,
+      pipExpanded: false,
+      mainCanvasVisible: true,
       panStart: { x: 0, y: 0, ox: 0, oy: 0 },
       customWm: { img: null, name: '', tintedCanvas: null, tintKey: '' },
       customPat: { img: null, name: '', tintedCanvas: null, tintKey: '' },
@@ -2799,6 +2849,21 @@
       pc.width = result.width;
       pc.height = result.height;
       pc.getContext('2d').drawImage(result, 0, 0);
+
+      // Lock touch scroll when panning frame or erasing
+      const shouldLockTouch = (state.eraserActive && state.workMode === 'single') || ($('frameType').value !== 'none' && hasImage());
+      pc.classList.toggle('canvas-pan-lock', shouldLockTouch);
+
+      // Mirror live render into mobile floating PiP preview canvas
+      const pipC = $('mobilePipCanvas');
+      if (pipC) {
+        pipC.width = result.width;
+        pipC.height = result.height;
+        pipC.getContext('2d').drawImage(result, 0, 0);
+        pipC.classList.toggle('canvas-pan-lock', $('frameType').value !== 'none' && hasImage());
+      }
+      updateMobilePipVisibility();
+
       $('imageCountBadge').textContent = `${state.images.length} 张`;
       $('stitchSelectedBadge').textContent = `已选 ${state.images.filter(i => i.selected).length} / ${state.images.length} 张`;
       $('stitchPanelCount').textContent = `已选 ${state.images.filter(i => i.selected).length} 张`;
@@ -3040,6 +3105,10 @@
         btn.classList.remove('ui-text-secondary');
         document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
         $(btn.dataset.tab).classList.remove('hidden');
+        if (btn.dataset.tab === 'tab-frame') {
+          state.pipDismissed = false;
+          updateMobilePipVisibility();
+        }
       };
     });
 
@@ -3115,24 +3184,73 @@
       renderPreview();
     };
 
+    function updateMobilePipVisibility() {
+      const pip = $('mobilePipPreview');
+      if (!pip) return;
+      const shouldShow =
+        window.innerWidth < 1024 &&
+        hasImage() &&
+        !state.mainCanvasVisible &&
+        !state.pipDismissed;
+      pip.classList.toggle('pip-hidden', !shouldShow);
+      if (shouldShow) {
+        const hdr = document.querySelector('header');
+        if (hdr) pip.style.top = Math.round(hdr.getBoundingClientRect().height + 8) + 'px';
+      }
+    }
+
     const pc = $('previewCanvas');
+    const pipC = $('mobilePipCanvas');
+    let activePanCanvas = pc;
+
+    const beginCanvasPan = (canvasEl, e) => {
+      if ($('frameType').value === 'none' || !hasImage()) return false;
+      state.isPanningFrame = true;
+      activePanCanvas = canvasEl;
+      state.panStart = {
+        x: e.clientX,
+        y: e.clientY,
+        ox: Number($('frameOffsetX').value),
+        oy: Number($('frameOffsetY').value),
+      };
+      if (canvasEl.setPointerCapture && e.pointerId != null) {
+        try { canvasEl.setPointerCapture(e.pointerId); } catch (_) {}
+      }
+      canvasEl.style.cursor = 'grabbing';
+      return true;
+    };
+
+    const preventTouchScrollIfInteractive = (canvasEl, e) => {
+      const isInteractive = (canvasEl === pc && state.eraserActive && state.workMode === 'single')
+        || ($('frameType').value !== 'none' && hasImage());
+      if (isInteractive) e.preventDefault();
+    };
+
+    [pc, pipC].forEach(c => {
+      if (!c) return;
+      c.addEventListener('touchstart', (e) => preventTouchScrollIfInteractive(c, e), { passive: false });
+      c.addEventListener('touchmove', (e) => preventTouchScrollIfInteractive(c, e), { passive: false });
+    });
+
     pc.addEventListener('pointerdown', (e) => {
       if (state.eraserActive && state.workMode === 'single') {
+        e.preventDefault();
         state.isDrawingErase = true;
+        if (pc.setPointerCapture && e.pointerId != null) {
+          try { pc.setPointerCapture(e.pointerId); } catch (_) {}
+        }
         paintEraseAt(e.clientX, e.clientY);
         return;
       }
-      if ($('frameType').value !== 'none' && hasImage()) {
-        state.isPanningFrame = true;
-        state.panStart = {
-          x: e.clientX,
-          y: e.clientY,
-          ox: Number($('frameOffsetX').value),
-          oy: Number($('frameOffsetY').value),
-        };
-        pc.style.cursor = 'grabbing';
-      }
+      if (beginCanvasPan(pc, e)) e.preventDefault();
     });
+
+    if (pipC) {
+      pipC.addEventListener('pointerdown', (e) => {
+        if (beginCanvasPan(pipC, e)) e.preventDefault();
+      });
+    }
+
     window.addEventListener('pointermove', (e) => {
       if (state.eraserActive) {
         const cur = $('brushCursor');
@@ -3142,25 +3260,52 @@
         cur.style.width = sz + 'px';
         cur.style.height = sz + 'px';
       }
-      if (state.isDrawingErase) paintEraseAt(e.clientX, e.clientY);
+      if (state.isDrawingErase) {
+        e.preventDefault();
+        paintEraseAt(e.clientX, e.clientY);
+      }
       if (state.isPanningFrame) {
-        const rect = pc.getBoundingClientRect();
-        const dxPct = ((e.clientX - state.panStart.x) / Math.max(120, rect.width)) * 110;
-        const dyPct = ((e.clientY - state.panStart.y) / Math.max(120, rect.height)) * 110;
+        e.preventDefault();
+        const rect = (activePanCanvas || pc).getBoundingClientRect();
+        const dxPct = ((e.clientX - state.panStart.x) / Math.max(110, rect.width)) * 120;
+        const dyPct = ((e.clientY - state.panStart.y) / Math.max(110, rect.height)) * 120;
         const nx = Math.max(-50, Math.min(50, Math.round(state.panStart.ox + dxPct)));
         const ny = Math.max(-50, Math.min(50, Math.round(state.panStart.oy + dyPct)));
         $('frameOffsetX').value = nx; $('frameOffsetXVal').textContent = nx + '%';
         $('frameOffsetY').value = ny; $('frameOffsetYVal').textContent = ny + '%';
         renderPreview();
       }
-    });
-    window.addEventListener('pointerup', () => {
+    }, { passive: false });
+
+    const endCanvasInteraction = () => {
       state.isDrawingErase = false;
       if (state.isPanningFrame) {
         state.isPanningFrame = false;
-        pc.style.cursor = '';
+        if (activePanCanvas) activePanCanvas.style.cursor = '';
       }
-    });
+    };
+    window.addEventListener('pointerup', endCanvasInteraction);
+    window.addEventListener('pointercancel', endCanvasInteraction);
+
+    // Mobile PiP controls & IntersectionObserver
+    $('btnPipClose').onclick = () => {
+      state.pipDismissed = true;
+      updateMobilePipVisibility();
+    };
+    $('btnPipToggleSize').onclick = () => {
+      state.pipExpanded = !state.pipExpanded;
+      $('pipCanvasWrap').style.height = state.pipExpanded ? '300px' : '190px';
+      $('btnPipToggleSize').textContent = state.pipExpanded ? '缩小' : '放大';
+    };
+    if ('IntersectionObserver' in window) {
+      const obs = new IntersectionObserver((entries) => {
+        state.mainCanvasVisible = entries[0].isIntersecting;
+        if (state.mainCanvasVisible) state.pipDismissed = false;
+        updateMobilePipVisibility();
+      }, { threshold: 0.15 });
+      obs.observe($('dropZone'));
+    }
+    window.addEventListener('resize', updateMobilePipVisibility);
 
     // Presets
     const presets = {
