@@ -1067,37 +1067,101 @@
 
       <!-- TAB 4: FRAME -->
       <div id="tab-frame" class="tab-panel hidden ui-panel p-4 flex flex-col gap-3.5">
-        <div class="border-b ui-divider pb-2.5">
-          <h2 class="text-sm font-medium ui-text-primary">预览框与拼贴</h2>
-          <p class="text-[11px] ui-text-muted">套上边框样式与个人签名</p>
+        <div class="border-b ui-divider pb-2.5 flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-medium ui-text-primary">单图秀图预览框</h2>
+            <p class="text-[11px] ui-text-muted">百搭中性配色 · 支持自动放大铺满与拖拽构图</p>
+          </div>
+          <span class="text-[10px] px-2 py-0.5 rounded-full ui-badge-neutral shrink-0">3 款上新</span>
         </div>
 
         <div class="flex flex-col gap-3">
+          <!-- Visual quick picker for new signature frames -->
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" data-frame-pick="selectedShow" class="frame-pick-btn ui-btn p-2 rounded-lg flex flex-col items-center gap-1 text-center">
+              <span class="text-[11px] font-medium">已选秀图卡</span>
+              <span class="text-[9px] ui-text-muted">极简奶白</span>
+            </button>
+            <button type="button" data-frame-pick="desktopWindow" class="frame-pick-btn ui-btn p-2 rounded-lg flex flex-col items-center gap-1 text-center">
+              <span class="text-[11px] font-medium">桌面橱窗框</span>
+              <span class="text-[9px] ui-text-muted">Y2K 灰白</span>
+            </button>
+            <button type="button" data-frame-pick="scrapbookPolaroid" class="frame-pick-btn ui-btn p-2 rounded-lg flex flex-col items-center gap-1 text-center">
+              <span class="text-[11px] font-medium">叠放手账框</span>
+              <span class="text-[9px] ui-text-muted">奶油拍立得</span>
+            </button>
+          </div>
+
           <div>
-            <label for="frameType" class="block text-xs font-medium ui-text-secondary mb-1">边框款式</label>
+            <label for="frameType" class="block text-xs font-medium ui-text-secondary mb-1">全部边框款式</label>
             <select id="frameType" class="ui-select w-full px-3 py-2 text-xs">
               <option value="none">无边框 (保持原尺寸)</option>
-              <option value="phoneLock">iOS 液态玻璃锁屏框</option>
-              <option value="triptychCollage">三格特写拼贴画报</option>
-              <option value="doublePolaroid">双拍立得错落叠放</option>
-              <option value="diagonalSplitCollage">浮光视窗杂志拼贴</option>
-              <option value="magazineCover">日系画集杂志封面</option>
-              <option value="galleryMatte">美术馆典藏装裱框</option>
-              <option value="polaroid">经典拍立得相纸框</option>
-              <option value="snsCard">INS / 小红书晒图卡</option>
-              <option value="tiltedGallery">悬浮毛玻璃画框</option>
-              <option value="filmStrip">35mm 复古胶片框</option>
+              <option value="selectedShow">✨ 已选择秀图卡 (极简奶白 · 蓝勾认证)</option>
+              <option value="desktopWindow">🖥️ 桌面橱窗展示框 (浏览器/工具栏/weather)</option>
+              <option value="scrapbookPolaroid">📎 叠放双相纸手账框 (百搭奶油灰白)</option>
+              <option value="phoneLock">📱 iOS 锁屏壁纸框 (时间通知玻璃栏)</option>
+              <option value="triptychCollage">🧩 三格特写拼贴画报</option>
+              <option value="doublePolaroid">🎞️ 双拍立得错落叠放</option>
+              <option value="magazineCover">📖 日系画集杂志封面</option>
+              <option value="galleryMatte">🏛️ 美术馆典藏装裱框</option>
+              <option value="polaroid">📸 经典拍立得相纸框</option>
+              <option value="snsCard">📕 INS / 小红书晒图卡</option>
+              <option value="filmStrip">🎬 35mm 复古胶片框</option>
             </select>
           </div>
 
           <div>
-            <label for="frameCaption" class="block text-xs font-medium ui-text-secondary mb-1">签名 / 文案</label>
+            <label for="frameCaption" class="block text-xs font-medium ui-text-secondary mb-1">署名 / 秀图文案（支持 @昵称）</label>
             <input id="frameCaption" type="text" value="Art by @My_NAI_Gallery" class="ui-input w-full px-3 py-2 text-xs" />
+          </div>
+
+          <!-- Auto-Zoom & Crop Adjustment Controls -->
+          <div class="ui-well p-3 flex flex-col gap-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-medium ui-text-primary">图片自动放大适配</div>
+                <div class="text-[10px] ui-text-muted">开启后自动铺满画框，可拖拽预览微调</div>
+              </div>
+              <label class="ui-switch shrink-0">
+                <input id="frameAutoCover" type="checkbox" checked />
+                <span class="ui-switch-track"></span>
+              </label>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-[11px] mb-1">
+                <span class="ui-text-secondary">画面缩放 (Zoom)</span>
+                <span id="frameZoomVal" class="ui-text-primary font-medium">100%</span>
+              </div>
+              <input id="frameZoom" type="range" min="80" max="260" value="100" class="w-full" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <div class="flex justify-between text-[11px] mb-1">
+                  <span class="ui-text-secondary">水平微调 (X)</span>
+                  <span id="frameOffsetXVal" class="ui-text-primary font-medium">0%</span>
+                </div>
+                <input id="frameOffsetX" type="range" min="-50" max="50" value="0" class="w-full" />
+              </div>
+              <div>
+                <div class="flex justify-between text-[11px] mb-1">
+                  <span class="ui-text-secondary">垂直微调 (Y)</span>
+                  <span id="frameOffsetYVal" class="ui-text-primary font-medium">0%</span>
+                </div>
+                <input id="frameOffsetY" type="range" min="-50" max="50" value="0" class="w-full" />
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-0.5 gap-2">
+              <span class="text-[10px] ui-text-muted">关闭擦除笔时可直接拖拽预览图</span>
+              <button type="button" id="btnFrameResetFit" class="ui-btn px-2.5 py-1 rounded-md text-[11px] font-medium shrink-0">一键居中适配</button>
+            </div>
           </div>
 
           <div class="ui-well p-3 flex flex-col gap-1.5">
             <div class="flex justify-between text-xs">
-              <span class="ui-text-secondary">特写取景重心</span>
+              <span class="ui-text-secondary">副图特写取景重心</span>
               <span id="collageFocusYVal" class="ui-text-primary font-medium">26%</span>
             </div>
             <input id="collageFocusY" type="range" min="12" max="78" value="26" class="w-full" />
@@ -1106,7 +1170,7 @@
           <div class="ui-subcard p-3 flex items-center justify-between gap-2">
             <div>
               <div class="text-xs font-medium ui-text-primary">画框微倾斜 (-2.5°)</div>
-              <div class="text-[11px] ui-text-muted">立在同色系背景上</div>
+              <div class="text-[11px] ui-text-muted">轻盈悬浮展示在背景上</div>
             </div>
             <label class="ui-switch shrink-0">
               <input id="frameTilt" type="checkbox" />
@@ -1206,6 +1270,8 @@
       eraserActive: false,
       brushMode: 'erase',
       isDrawingErase: false,
+      isPanningFrame: false,
+      panStart: { x: 0, y: 0, ox: 0, oy: 0 },
       customWm: { img: null, name: '', tintedCanvas: null, tintKey: '' },
       customPat: { img: null, name: '', tintedCanvas: null, tintKey: '' },
       stitch: {
@@ -1728,83 +1794,895 @@
       return out;
     }
 
+    // Helpers for crisp rounded shapes and smart auto-zoom / pan drawing
+    function frameRoundRect(ctx, x, y, w, h, r) {
+      const rad = Math.max(0, Math.min(r, w / 2, h / 2));
+      ctx.beginPath();
+      ctx.moveTo(x + rad, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rad);
+      ctx.arcTo(x + w, y + h, x, y + h, rad);
+      ctx.arcTo(x, y + h, x, y, rad);
+      ctx.arcTo(x, y, x + w, y, rad);
+      ctx.closePath();
+    }
+
+    function drawFramedArtwork(ctx, src, dx, dy, dw, dh, radius = 0, forceCover = false) {
+      const autoCover = forceCover || ($('frameAutoCover') ? $('frameAutoCover').checked : true);
+      const zoom = ($('frameZoom') ? Number($('frameZoom').value) : 100) / 100;
+      const oxPct = ($('frameOffsetX') ? Number($('frameOffsetX').value) : 0) / 100;
+      const oyPct = ($('frameOffsetY') ? Number($('frameOffsetY').value) : 0) / 100;
+      const sw = src.width, sh = src.height;
+
+      ctx.save();
+      if (radius > 0) {
+        frameRoundRect(ctx, dx, dy, dw, dh, radius);
+        ctx.clip();
+      } else {
+        ctx.beginPath();
+        ctx.rect(dx, dy, dw, dh);
+        ctx.clip();
+      }
+
+      if (!autoCover) {
+        ctx.fillStyle = '#f1f1f4';
+        ctx.fillRect(dx, dy, dw, dh);
+      }
+
+      const baseScale = autoCover
+        ? Math.max(dw / sw, dh / sh)
+        : Math.min(dw / sw, dh / sh);
+      const drawW = sw * baseScale * zoom;
+      const drawH = sh * baseScale * zoom;
+
+      const maxPanX = Math.max(dw * 0.45, Math.abs(drawW - dw) * 0.6);
+      const maxPanY = Math.max(dh * 0.45, Math.abs(drawH - dh) * 0.6);
+      const px = dx + (dw - drawW) / 2 + oxPct * maxPanX;
+      const py = dy + (dh - drawH) / 2 + oyPct * maxPanY;
+
+      ctx.drawImage(src, px, py, drawW, drawH);
+      ctx.restore();
+    }
+
+    function drawSubCrop(ctx, src, fx, fy, zoom, dx, dy, dw, dh, radius = 0) {
+      const sw = src.width, sh = src.height;
+      const dAspect = dw / Math.max(1, dh);
+      let cw = sw / zoom, ch = cw / dAspect;
+      if (ch > sh / zoom) { ch = sh / zoom; cw = ch * dAspect; }
+      const sx = Math.max(0, Math.min(sw - cw, sw * fx - cw / 2));
+      const sy = Math.max(0, Math.min(sh - ch, sh * fy - ch / 2));
+      ctx.save();
+      if (radius > 0) { frameRoundRect(ctx, dx, dy, dw, dh, radius); ctx.clip(); }
+      ctx.drawImage(src, sx, sy, cw, ch, dx, dy, dw, dh);
+      ctx.restore();
+    }
+
+    function drawDotGrid(ctx, w, h, step = 18, color = 'rgba(24,24,27,0.065)') {
+      ctx.fillStyle = color;
+      for (let y = step / 2; y < h; y += step) {
+        for (let x = step / 2; x < w; x += step) {
+          ctx.beginPath();
+          ctx.arc(x, y, 1.35, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
     function applyFrame(srcCanvas) {
       const frame = $('frameType').value;
       if (frame === 'none') return srcCanvas;
-      const caption = $('frameCaption').value.trim();
+      const caption = ($('frameCaption').value || '').trim() || 'Art by @My_NAI_Gallery';
+      const handleMatch = caption.match(/@[A-Za-z0-9_.一-龥]+/);
+      const shortHandle = handleMatch ? handleMatch[0] : (caption.length > 14 ? caption.slice(0, 14) : caption);
       const tilt = $('frameTilt').checked;
       const focusY = Number($('collageFocusY').value) / 100;
       const w = srcCanvas.width, h = srcCanvas.height;
 
+      const wrapTilt = (canvas) => {
+        if (!tilt) return canvas;
+        const pad = Math.round(Math.max(canvas.width, canvas.height) * 0.065);
+        const tw = canvas.width + pad * 2;
+        const th = canvas.height + pad * 2;
+        const tc = document.createElement('canvas');
+        tc.width = tw; tc.height = th;
+        const tctx = tc.getContext('2d');
+        tctx.fillStyle = '#ececef';
+        tctx.fillRect(0, 0, tw, th);
+        drawDotGrid(tctx, tw, th, 22, 'rgba(24,24,27,0.06)');
+        tctx.save();
+        tctx.translate(tw / 2, th / 2);
+        tctx.rotate((-2.5 * Math.PI) / 180);
+        tctx.shadowColor = 'rgba(0,0,0,0.16)';
+        tctx.shadowBlur = Math.round(pad * 0.65);
+        tctx.shadowOffsetY = Math.round(pad * 0.2);
+        tctx.drawImage(canvas, -canvas.width / 2, -canvas.height / 2);
+        tctx.restore();
+        return tc;
+      };
+
       const out = document.createElement('canvas');
-      const pad = Math.round(Math.min(w, h) * 0.08);
-      let ow = w + pad * 2;
-      let oh = h + pad * 2 + (frame === 'polaroid' || frame === 'snsCard' || frame === 'magazineCover' ? Math.round(h * 0.14) : 0);
+      let ctx;
 
-      if (frame === 'phoneLock') {
-        ow = Math.round(w * 1.08);
-        oh = Math.round(h * 1.12);
-      } else if (frame === 'triptychCollage') {
-        ow = Math.round(w * 1.38);
-        oh = Math.round(h * 1.08);
+      // ---- NEW 1: Selected Showcase Card (参考图2 · 极简奶白已选择秀图卡) ----
+      if (frame === 'selectedShow') {
+        const ow = 1080, oh = 1280;
+        out.width = ow; out.height = oh;
+        ctx = out.getContext('2d');
+
+        // Soft versatile alabaster card background
+        ctx.fillStyle = '#f8f8f9';
+        ctx.fillRect(0, 0, ow, oh);
+
+        // Top subtle border sheen
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, oh);
+        bgGrad.addColorStop(0, '#fcfcfd');
+        bgGrad.addColorStop(1, '#f1f1f4');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, ow, oh);
+
+        // Mini rounded-square avatar on top left (cropped from user's image)
+        const avSize = 152, avX = 76, avY = 66;
+        ctx.save();
+        ctx.shadowColor = 'rgba(0,0,0,0.10)';
+        ctx.shadowBlur = 18;
+        ctx.shadowOffsetY = 6;
+        frameRoundRect(ctx, avX, avY, avSize, avSize, 32);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.restore();
+        drawSubCrop(ctx, srcCanvas, 0.5, focusY, 1.9, avX, avY, avSize, avSize, 32);
+        ctx.strokeStyle = 'rgba(24,24,27,0.08)';
+        ctx.lineWidth = 2;
+        frameRoundRect(ctx, avX, avY, avSize, avSize, 32);
+        ctx.stroke();
+
+        // Title: 已选择 @署名 の秀图
+        ctx.fillStyle = '#18181b';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+        ctx.font = '700 40px "Inter", "PingFang SC", "Microsoft YaHei", sans-serif';
+        ctx.fillText(`已选择  ${shortHandle}  の秀图`, avX + avSize + 36, avY + 58);
+
+        // Cute neutral pill button ⁺₊♡₊⁺ ›
+        const pillX = avX + avSize + 36, pillY = avY + 86, pillW = 196, pillH = 60;
+        ctx.save();
+        ctx.shadowColor = 'rgba(0,0,0,0.06)';
+        ctx.shadowBlur = 12;
+        ctx.shadowOffsetY = 3;
+        frameRoundRect(ctx, pillX, pillY, pillW, pillH, 999);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.restore();
+        ctx.strokeStyle = 'rgba(24,24,27,0.10)';
+        ctx.lineWidth = 2;
+        frameRoundRect(ctx, pillX, pillY, pillW, pillH, 999);
+        ctx.stroke();
+        ctx.fillStyle = '#27272a';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = '500 28px "Inter", sans-serif';
+        ctx.fillText('⁺₊♡₊⁺  ›', pillX + pillW / 2, pillY + pillH / 2 + 1);
+
+        // Top-right circular close button
+        const cx = ow - 118, cy = avY + 56, cr = 46;
+        ctx.save();
+        ctx.shadowColor = 'rgba(0,0,0,0.07)';
+        ctx.shadowBlur = 14;
+        ctx.shadowOffsetY = 4;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(cx, cy, cr, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        ctx.strokeStyle = 'rgba(24,24,27,0.09)';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(cx, cy, cr, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = '#18181b';
+        ctx.lineWidth = 6;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(cx - 14, cy - 14); ctx.lineTo(cx + 14, cy + 14);
+        ctx.moveTo(cx + 14, cy - 14); ctx.lineTo(cx - 14, cy + 14);
+        ctx.stroke();
+
+        // Main large rounded showcase artwork window
+        const boxX = 76, boxY = 266, boxW = ow - 152, boxH = 890;
+        ctx.save();
+        ctx.shadowColor = 'rgba(0,0,0,0.10)';
+        ctx.shadowBlur = 24;
+        ctx.shadowOffsetY = 8;
+        frameRoundRect(ctx, boxX, boxY, boxW, boxH, 38);
+        ctx.fillStyle = '#18181b';
+        ctx.fill();
+        ctx.restore();
+
+        drawFramedArtwork(ctx, srcCanvas, boxX, boxY, boxW, boxH, 38, false);
+
+        ctx.strokeStyle = 'rgba(24,24,27,0.08)';
+        ctx.lineWidth = 2;
+        frameRoundRect(ctx, boxX, boxY, boxW, boxH, 38);
+        ctx.stroke();
+
+        // Verified blue checkmark badge bottom-right inside image
+        const bx = boxX + boxW - 58, by = boxY + boxH - 58, br = 34;
+        ctx.save();
+        ctx.shadowColor = 'rgba(37,99,235,0.28)';
+        ctx.shadowBlur = 12;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(bx, by, br + 4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#2563eb';
+        ctx.beginPath(); ctx.arc(bx, by, br - 1, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 5.5;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(bx - 12, by + 1);
+        ctx.lineTo(bx - 3, by + 10);
+        ctx.lineTo(bx + 14, by - 9);
+        ctx.stroke();
+
+        // Minimal bottom signature divider (-   caption   -)
+        ctx.fillStyle = '#71717a';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = '500 24px "Inter", "PingFang SC", sans-serif';
+        ctx.fillText(`—   ${caption}   —`, ow / 2, boxY + boxH + 62);
+
+        return wrapTilt(out);
       }
 
-      out.width = ow;
-      out.height = oh;
-      const ctx = out.getContext('2d');
+      // ---- NEW 2: Desktop Window Showcase (参考图1 · 百搭黑白灰 Y2K 桌面橱窗) ----
+      if (frame === 'desktopWindow') {
+        const ow = 1200, oh = 1320;
+        out.width = ow; out.height = oh;
+        ctx = out.getContext('2d');
 
-      // Soft background
-      ctx.fillStyle = frame === 'filmStrip' ? '#141416' : (state.theme === 'night' ? '#181a1f' : '#f1f1f4');
-      ctx.fillRect(0, 0, ow, oh);
+        // Soft studio gray backdrop with dot grid
+        ctx.fillStyle = '#e7e7ea';
+        ctx.fillRect(0, 0, ow, oh);
+        drawDotGrid(ctx, ow, oh, 20, 'rgba(24,24,27,0.08)');
 
-      ctx.save();
-      if (tilt) {
-        ctx.translate(ow / 2, oh / 2);
-        ctx.rotate((-2.5 * Math.PI) / 180);
-        ctx.translate(-ow / 2, -oh / 2);
-      }
-
-      if (frame === 'triptychCollage') {
-        const gap = Math.round(ow * 0.02);
-        const mainW = Math.round((ow - gap * 3) * 0.66);
-        const sideW = ow - gap * 3 - mainW;
-        const innerH = oh - gap * 2;
-        ctx.drawImage(srcCanvas, gap, gap, mainW, innerH);
-        const cropH = h * 0.42;
-        const sy1 = Math.max(0, Math.min(h - cropH, h * focusY - cropH / 2));
-        const sy2 = Math.max(0, Math.min(h - cropH, h * Math.min(0.88, focusY + 0.32) - cropH / 2));
-        const halfH = (innerH - gap) / 2;
-        ctx.drawImage(srcCanvas, w * 0.18, sy1, w * 0.64, cropH, gap * 2 + mainW, gap, sideW, halfH);
-        ctx.drawImage(srcCanvas, w * 0.18, sy2, w * 0.64, cropH, gap * 2 + mainW, gap * 2 + halfH, sideW, halfH);
-      } else {
-        const dx = (ow - w) / 2;
-        const dy = frame === 'polaroid' ? pad : (oh - h) / 2 - (frame === 'snsCard' || frame === 'magazineCover' ? Math.round(h * 0.05) : 0);
+        // Main macOS-like window shell
+        const wx = 54, wy = 46, ww = ow - 108, wh = oh - 92;
+        ctx.save();
         ctx.shadowColor = 'rgba(0,0,0,0.14)';
-        ctx.shadowBlur = Math.max(12, pad * 0.5);
-        ctx.shadowOffsetY = Math.max(4, pad * 0.15);
-        ctx.fillStyle = frame === 'filmStrip' ? '#09090b' : '#ffffff';
-        ctx.fillRect(dx - pad * 0.25, dy - pad * 0.25, w + pad * 0.5, h + pad * 0.5);
-        ctx.shadowColor = 'transparent';
-        ctx.drawImage(srcCanvas, dx, dy, w, h);
+        ctx.shadowBlur = 32;
+        ctx.shadowOffsetY = 12;
+        frameRoundRect(ctx, wx, wy, ww, wh, 26);
+        ctx.fillStyle = '#f8f8f9';
+        ctx.fill();
+        ctx.restore();
+        ctx.strokeStyle = 'rgba(24,24,27,0.22)';
+        ctx.lineWidth = 2.5;
+        frameRoundRect(ctx, wx, wy, ww, wh, 26);
+        ctx.stroke();
 
-        if (frame === 'phoneLock') {
-          ctx.fillStyle = 'rgba(255,255,255,0.92)';
-          ctx.textAlign = 'center';
-          ctx.font = `600 ${Math.round(w * 0.13)}px "Inter", sans-serif`;
-          ctx.fillText('09:41', ow / 2, dy + h * 0.17);
-          ctx.font = `400 ${Math.round(w * 0.032)}px "Inter", sans-serif`;
-          ctx.fillText('Tuesday, December 22', ow / 2, dy + h * 0.09);
-        }
+        // Window traffic lights (versatile monochrome gray)
+        const dotColors = ['#d4d4d8', '#a1a1aa', '#71717a'];
+        dotColors.forEach((c, idx) => {
+          ctx.fillStyle = c;
+          ctx.beginPath();
+          ctx.arc(wx + 42 + idx * 36, wy + 44, 10, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(24,24,27,0.25)';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        });
 
-        if (caption && (frame === 'polaroid' || frame === 'snsCard' || frame === 'magazineCover' || frame === 'galleryMatte')) {
-          ctx.fillStyle = state.theme === 'night' && frame !== 'polaroid' ? '#e4e4e7' : '#27272a';
-          ctx.textAlign = 'center';
-          ctx.font = `500 ${Math.max(14, Math.round(w * 0.032))}px "Inter", "PingFang SC", sans-serif`;
-          ctx.fillText(caption, ow / 2, oh - pad * 0.72);
-        }
+        // Search pill top-right
+        const sx = wx + ww - 360, sy = wy + 22, sw = 328, sh = 46;
+        frameRoundRect(ctx, sx, sy, sw, sh, 999);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(24,24,27,0.14)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = '#52525b';
+        ctx.font = '500 19px "Inter", sans-serif';
+        ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        ctx.fillText('Where shall we meet ...', sx + 22, sy + sh / 2);
+        // Magnifier icon
+        ctx.strokeStyle = '#18181b'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(sx + sw - 32, sy + sh / 2 - 2, 9, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(sx + sw - 25, sy + sh / 2 + 5); ctx.lineTo(sx + sw - 18, sy + sh / 2 + 12); ctx.stroke();
+
+        // Main large artwork viewport inside window
+        const vx = wx + 240, vy = wy + 104, vw = ww - 270, vh = wh - 178;
+        frameRoundRect(ctx, vx, vy, vw, vh, 18);
+        ctx.fillStyle = '#18181b';
+        ctx.fill();
+        drawFramedArtwork(ctx, srcCanvas, vx, vy, vw, vh, 18, false);
+        ctx.strokeStyle = 'rgba(24,24,27,0.16)';
+        ctx.lineWidth = 2;
+        frameRoundRect(ctx, vx, vy, vw, vh, 18);
+        ctx.stroke();
+
+        // Speech bubble tags overlapping top of viewport
+        const drawBubble = (bx, by, bw, bh, text) => {
+          ctx.save();
+          ctx.shadowColor = 'rgba(0,0,0,0.08)';
+          ctx.shadowBlur = 10;
+          frameRoundRect(ctx, bx, by, bw, bh, 12);
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+          ctx.restore();
+          ctx.strokeStyle = 'rgba(24,24,27,0.14)';
+          ctx.lineWidth = 1.5;
+          frameRoundRect(ctx, bx, by, bw, bh, 12);
+          ctx.stroke();
+          ctx.fillStyle = '#18181b';
+          ctx.font = '600 18px "Inter", "PingFang SC", sans-serif';
+          ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+          ctx.fillText(text, bx + 18, by + bh / 2);
+        };
+        drawBubble(wx + 286, wy + 24, 300, 40, `id: ${shortHandle}`);
+        drawBubble(wx + 218, wy + 78, 340, 40, `♪  ${caption.slice(0, 22)}`);
+
+        // Left sidebar panel gradient
+        const sideX = wx + 22, sideY = wy + 204, sideW = 200, sideH = 380;
+        const sg = ctx.createLinearGradient(sideX, sideY, sideX, sideY + sideH);
+        sg.addColorStop(0, '#71717a');
+        sg.addColorStop(1, '#e4e4e7');
+        frameRoundRect(ctx, sideX, sideY, sideW, sideH, 16);
+        ctx.fillStyle = sg;
+        ctx.fill();
+
+        // Circular avatar top-left
+        const avX = wx + 124, avY = wy + 182, avR = 88;
+        ctx.save();
+        ctx.shadowColor = 'rgba(0,0,0,0.15)';
+        ctx.shadowBlur = 16;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(avX, avY, avR + 5, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        ctx.save();
+        ctx.beginPath(); ctx.arc(avX, avY, avR, 0, Math.PI * 2); ctx.clip();
+        drawSubCrop(ctx, srcCanvas, 0.5, focusY, 1.85, avX - avR, avY - avR, avR * 2, avR * 2);
+        ctx.restore();
+
+        // Floating pill links on left
+        const links = ['Establish a link', 'Listen to music', 'Sharing link'];
+        links.forEach((lbl, idx) => {
+          const lx = wx + 36, ly = wy + 298 + idx * 62, lw = 286, lh = 46;
+          ctx.save();
+          ctx.shadowColor = 'rgba(0,0,0,0.10)';
+          ctx.shadowBlur = 12;
+          ctx.shadowOffsetY = 3;
+          frameRoundRect(ctx, lx, ly, lw, lh, 999);
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+          ctx.restore();
+          ctx.strokeStyle = 'rgba(24,24,27,0.12)';
+          ctx.lineWidth = 1.5;
+          frameRoundRect(ctx, lx, ly, lw, lh, 999);
+          ctx.stroke();
+          ctx.fillStyle = '#18181b';
+          ctx.font = '600 17px "Inter", sans-serif';
+          ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+          ctx.fillText(lbl, lx + 26, ly + lh / 2);
+          ctx.textAlign = 'right';
+          ctx.fillStyle = '#71717a';
+          ctx.fillText('•••', lx + lw - 22, ly + lh / 2);
+        });
+
+        // Bottom-left mini INS showcase card (auto-cropped from artwork)
+        const ix = wx + 18, iy = wh - 460, iw = 310, ih = 415;
+        ctx.save();
+        ctx.shadowColor = 'rgba(0,0,0,0.16)';
+        ctx.shadowBlur = 22;
+        ctx.shadowOffsetY = 8;
+        frameRoundRect(ctx, ix, iy, iw, ih, 18);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.restore();
+        ctx.strokeStyle = 'rgba(24,24,27,0.16)';
+        ctx.lineWidth = 2;
+        frameRoundRect(ctx, ix, iy, iw, ih, 18);
+        ctx.stroke();
+
+        // Mini card avatar & name
+        ctx.save();
+        ctx.beginPath(); ctx.arc(ix + 34, iy + 30, 15, 0, Math.PI * 2); ctx.clip();
+        drawSubCrop(ctx, srcCanvas, 0.5, focusY, 2.1, ix + 19, iy + 15, 30, 30);
+        ctx.restore();
+        ctx.fillStyle = '#18181b';
+        ctx.font = '600 16px "Inter", sans-serif';
+        ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        ctx.fillText(shortHandle.slice(0, 14), ix + 58, iy + 30);
+        ctx.textAlign = 'right'; ctx.fillStyle = '#71717a';
+        ctx.fillText('•••', ix + iw - 18, iy + 30);
+
+        // Mini cropped art
+        drawSubCrop(ctx, srcCanvas, 0.5, Math.min(0.85, focusY + 0.14), 1.35, ix + 12, iy + 54, iw - 24, 278, 10);
+
+        // Mini icons & caption
+        ctx.fillStyle = '#18181b'; ctx.textAlign = 'left';
+        ctx.font = '600 20px "Inter", sans-serif';
+        ctx.fillText('♡   ○   ▷', ix + 18, iy + 356);
+        ctx.font = '600 14px "Inter", sans-serif';
+        ctx.fillText('9,902 Likes', ix + 18, iy + 382);
+        ctx.fillStyle = '#71717a';
+        ctx.font = '500 13px "Inter", sans-serif';
+        ctx.fillText('#Showcase  #Original  #Gallery', ix + 18, iy + 401);
+
+        // Right-side cute ON/OFF toggle pills
+        const drawToggle = (tx, ty, isOn) => {
+          frameRoundRect(ctx, tx, ty, 82, 34, 999);
+          ctx.fillStyle = isOn ? '#18181b' : '#52525b';
+          ctx.fill();
+          const kx = isOn ? tx + 3 : tx + 47;
+          frameRoundRect(ctx, kx, ty + 3, 32, 28, 999);
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+          ctx.fillStyle = isOn ? '#18181b' : '#52525b';
+          ctx.font = '700 12px "Inter", sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(isOn ? 'ON' : 'OFF', kx + 16, ty + 18);
+        };
+        drawToggle(wx + ww - 66, wy + 152, true);
+        drawToggle(wx + ww - 66, wy + 196, false);
+
+        // Right vertical dock card
+        const dx = wx + ww - 72, dy = wy + 465, dw = 62, dh = 468;
+        ctx.save();
+        ctx.shadowColor = 'rgba(0,0,0,0.12)';
+        ctx.shadowBlur = 16;
+        frameRoundRect(ctx, dx, dy, dw, dh, 31);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.restore();
+        ctx.strokeStyle = 'rgba(24,24,27,0.16)';
+        ctx.lineWidth = 2;
+        frameRoundRect(ctx, dx, dy, dw, dh, 31);
+        ctx.stroke();
+
+        ctx.fillStyle = '#18181b';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.font = '600 19px "Inter", sans-serif';
+        ctx.fillText('⌘', dx + dw / 2, dy + 42);
+        const vChars = ['仅', '供', '展', '示'];
+        ctx.font = '700 19px "PingFang SC", sans-serif';
+        vChars.forEach((ch, idx) => ctx.fillText(ch, dx + dw / 2, dy + 94 + idx * 34));
+        const toolIcons = ['▲', '△', '✦', '╱', '◇', '▣'];
+        ctx.font = '500 19px "Inter", sans-serif';
+        toolIcons.forEach((ic, idx) => ctx.fillText(ic, dx + dw / 2, dy + 252 + idx * 34));
+
+        // Bottom weather / info strip
+        const barX = wx + 290, barY = wx + wh - 116, barW = 540, barH = 92;
+        ctx.save();
+        ctx.shadowColor = 'rgba(0,0,0,0.08)';
+        ctx.shadowBlur = 14;
+        frameRoundRect(ctx, barX, barY, barW, barH, 16);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.restore();
+        ctx.strokeStyle = 'rgba(24,24,27,0.14)';
+        ctx.lineWidth = 1.5;
+        frameRoundRect(ctx, barX, barY, barW, barH, 16);
+        ctx.stroke();
+        const stats = [
+          { big: '16°C', sub: 'Outdoor temp' },
+          { big: '35%', sub: 'Rainfall' },
+          { big: '☁', sub: 'Cloudy' }
+        ];
+        stats.forEach((st, idx) => {
+          const sxp = barX + (barW / 3) * idx + barW / 6;
+          if (idx > 0) {
+            ctx.strokeStyle = 'rgba(24,24,27,0.10)';
+            ctx.beginPath(); ctx.moveTo(barX + (barW / 3) * idx, barY + 18); ctx.lineTo(barX + (barW / 3) * idx, barY + barH - 18); ctx.stroke();
+          }
+          ctx.fillStyle = '#18181b';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.font = '700 28px "Inter", sans-serif';
+          ctx.fillText(st.big, sxp, barY + 34);
+          ctx.fillStyle = '#71717a';
+          ctx.font = '500 13px "Inter", sans-serif';
+          ctx.fillText(st.sub, sxp, barY + 64);
+        });
+
+        // Bottom-right C:/ Prompt pill
+        const px = wx + ww - 270, py = barY + 26, pw = 212, ph = 42;
+        frameRoundRect(ctx, px, py, pw, ph, 10);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(24,24,27,0.22)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = '#18181b';
+        ctx.font = '600 16px ui-monospace, monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText('C:/ Prompt', px + 18, py + ph / 2);
+        ctx.fillStyle = '#18181b';
+        ctx.fillRect(px + pw - 38, py, 38, ph);
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.fillText('▾', px + pw - 19, py + ph / 2);
+
+        return wrapTilt(out);
       }
-      ctx.restore();
-      return out;
+
+      // ---- NEW 3: Scrapbook Double Polaroid (参考图3 · 百搭奶油灰白叠放手账框) ----
+      if (frame === 'scrapbookPolaroid') {
+        const ow = 1160, oh = 1160;
+        out.width = ow; out.height = oh;
+        ctx = out.getContext('2d');
+
+        // Versatile warm cream-white dot-grid paper
+        ctx.fillStyle = '#faf9f7';
+        ctx.fillRect(0, 0, ow, oh);
+        drawDotGrid(ctx, ow, oh, 26, 'rgba(120,113,108,0.10)');
+
+        // Subtle decorative crosses in background
+        ctx.strokeStyle = 'rgba(120,113,108,0.14)';
+        ctx.lineWidth = 2;
+        [[190, 145], [960, 195], [160, 860], [990, 890]].forEach(([x, y]) => {
+          ctx.beginPath(); ctx.moveTo(x - 6, y - 6); ctx.lineTo(x + 6, y + 6); ctx.moveTo(x + 6, y - 6); ctx.lineTo(x - 6, y + 6); ctx.stroke();
+        });
+
+        // Top oval label "Cherish my art"
+        ctx.save();
+        ctx.translate(ow / 2, 74);
+        ctx.strokeStyle = 'rgba(82,82,91,0.32)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.ellipse(0, 0, 154, 34, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = '#3f3f46';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.font = 'italic 600 30px Georgia, "Playfair Display", serif';
+        ctx.fillText('Cherish my work', 0, 2);
+        ctx.restore();
+
+        // Backing tilted soft-gray note sheet
+        ctx.save();
+        ctx.translate(ow / 2 - 12, ow / 2 + 12);
+        ctx.rotate(-0.045);
+        frameRoundRect(ctx, -395, -405, 790, 810, 14);
+        ctx.fillStyle = '#e7e5e4';
+        ctx.fill();
+        ctx.restore();
+
+        // Main tilted thick white polaroid sheet
+        ctx.save();
+        ctx.translate(ow / 2 - 6, oh / 2 + 8);
+        ctx.rotate(0.068);
+        ctx.shadowColor = 'rgba(24,24,27,0.12)';
+        ctx.shadowBlur = 28;
+        ctx.shadowOffsetY = 12;
+        frameRoundRect(ctx, -385, -408, 770, 836, 10);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.restore();
+
+        // Inside rotated polaroid: inner frame + artwork + top kaomoji + paperclip + tag
+        ctx.save();
+        ctx.translate(ow / 2 - 6, oh / 2 + 8);
+        ctx.rotate(0.068);
+
+        // Inner gray mat border
+        ctx.fillStyle = '#d4d4d8';
+        ctx.fillRect(-340, -342, 680, 680);
+
+        // Main user artwork (auto-zoom cover + user pan/zoom)
+        drawFramedArtwork(ctx, srcCanvas, -330, -332, 660, 660, 2, false);
+
+        // Cute subtle kaomoji printed on top border
+        ctx.fillStyle = '#71717a';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.font = '500 18px "Inter", "PingFang SC", sans-serif';
+        ctx.fillText('₍^•ﻌ•^₎      /ᐠ｡ꞈ｡ᐟ\      ( • ᴗ • )', 0, -372);
+
+        // Minimal paperclip on top right
+        ctx.strokeStyle = '#a1a1aa';
+        ctx.lineWidth = 7;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        frameRoundRect(ctx, 224, -448, 42, 128, 21);
+        ctx.stroke();
+
+        // Angled archive tag hanging on right edge
+        ctx.save();
+        ctx.translate(384, -42);
+        ctx.rotate(0.68);
+        ctx.shadowColor = 'rgba(0,0,0,0.10)';
+        ctx.shadowBlur = 12;
+        frameRoundRect(ctx, -34, -18, 128, 58, 12);
+        ctx.fillStyle = '#f4f4f5';
+        ctx.fill();
+        ctx.strokeStyle = '#a1a1aa';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = '#52525b';
+        ctx.beginPath(); ctx.arc(-14, 11, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#27272a';
+        ctx.font = 'italic 600 16px Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Archive', 38, 12);
+        ctx.restore();
+
+        // Clean sparkle stars
+        const drawStar = (sx, sy, sr, col) => {
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.moveTo(sx, sy - sr);
+          ctx.quadraticCurveTo(sx, sy, sx + sr, sy);
+          ctx.quadraticCurveTo(sx, sy, sx, sy + sr);
+          ctx.quadraticCurveTo(sx, sy, sx - sr, sy);
+          ctx.quadraticCurveTo(sx, sy, sx, sy - sr);
+          ctx.fill();
+        };
+        drawStar(336, -334, 24, '#a1a1aa');
+        drawStar(374, -278, 14, '#71717a');
+
+        // Minimal bottom pill caption
+        frameRoundRect(ctx, 130, 268, 220, 40, 999);
+        ctx.fillStyle = '#f4f4f5';
+        ctx.fill();
+        ctx.strokeStyle = '#d4d4d8';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = '#3f3f46';
+        ctx.font = '600 15px "Inter", "PingFang SC", sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(`✦ ${shortHandle.slice(0, 14)}`, 240, 289);
+
+        // Signature script at bottom right
+        ctx.fillStyle = '#18181b';
+        ctx.font = 'italic 600 58px Georgia, serif';
+        ctx.textAlign = 'right';
+        ctx.fillText('Gallery', 325, 386);
+        ctx.fillStyle = '#71717a';
+        ctx.font = '500 16px "Inter", sans-serif';
+        ctx.fillText(caption.slice(0, 24), 325, 412);
+
+        ctx.restore();
+
+        // Floating minimal speech label on top-left
+        ctx.save();
+        ctx.translate(185, 255);
+        ctx.rotate(-0.10);
+        ctx.shadowColor = 'rgba(0,0,0,0.08)';
+        ctx.shadowBlur = 10;
+        frameRoundRect(ctx, -82, -20, 164, 40, 999);
+        ctx.fillStyle = '#27272a';
+        ctx.fill();
+        ctx.fillStyle = '#fafafa';
+        ctx.font = '600 17px "Inter", sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('for you  ✦', 0, 1);
+        ctx.restore();
+
+        // Bottom-left mini polaroid close-up
+        ctx.save();
+        ctx.translate(194, 932);
+        ctx.rotate(-0.06);
+        ctx.shadowColor = 'rgba(0,0,0,0.14)';
+        ctx.shadowBlur = 18;
+        ctx.shadowOffsetY = 6;
+        frameRoundRect(ctx, -116, -98, 232, 198, 6);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.restore();
+
+        ctx.save();
+        ctx.translate(194, 932);
+        ctx.rotate(-0.06);
+        drawSubCrop(ctx, srcCanvas, 0.5, focusY, 2.0, -98, -68, 196, 134, 3);
+        ctx.fillStyle = '#71717a';
+        ctx.font = '500 13px "Inter", sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('detail · 01', 0, -82);
+        ctx.strokeStyle = '#a1a1aa'; ctx.lineWidth = 3;
+        frameRoundRect(ctx, 64, -108, 16, 48, 8); ctx.stroke();
+        ctx.restore();
+
+        return wrapTilt(out);
+      }
+
+      // ---- Classic Polaroid ----
+      if (frame === 'polaroid') {
+        const pad = Math.round(Math.min(w, h) * 0.065);
+        const foot = Math.round(Math.max(h * 0.16, 110));
+        out.width = w + pad * 2;
+        out.height = h + pad + foot;
+        ctx = out.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, out.width, out.height);
+        drawFramedArtwork(ctx, srcCanvas, pad, pad, w, h, 4, false);
+        ctx.strokeStyle = 'rgba(24,24,27,0.08)'; ctx.lineWidth = 2;
+        ctx.strokeRect(pad, pad, w, h);
+        ctx.fillStyle = '#27272a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.font = `600 ${Math.max(18, Math.round(w * 0.036))}px "Inter", "PingFang SC", sans-serif`;
+        ctx.fillText(caption, out.width / 2, pad + h + foot * 0.5);
+        return wrapTilt(out);
+      }
+
+      // ---- Double Polaroid ----
+      if (frame === 'doublePolaroid') {
+        const ow = Math.round(w * 1.44), oh = Math.round(h * 1.26);
+        out.width = ow; out.height = oh;
+        ctx = out.getContext('2d');
+        ctx.fillStyle = '#ececef';
+        ctx.fillRect(0, 0, ow, oh);
+        drawDotGrid(ctx, ow, oh, 24, 'rgba(24,24,27,0.06)');
+
+        // Back tilted close-up polaroid
+        const sw = Math.round(w * 0.68), sh = Math.round(h * 0.68);
+        ctx.save();
+        ctx.translate(ow * 0.64, oh * 0.48);
+        ctx.rotate(0.11);
+        ctx.shadowColor = 'rgba(0,0,0,0.16)'; ctx.shadowBlur = 28; ctx.shadowOffsetY = 10;
+        ctx.fillStyle = '#faf9f7';
+        frameRoundRect(ctx, -sw / 2 - 26, -sh / 2 - 26, sw + 52, sh + 96, 8); ctx.fill();
+        ctx.restore();
+        ctx.save();
+        ctx.translate(ow * 0.64, oh * 0.48); ctx.rotate(0.11);
+        drawSubCrop(ctx, srcCanvas, 0.5, focusY, 2.0, -sw / 2, -sh / 2, sw, sh, 2);
+        ctx.fillStyle = '#71717a'; ctx.textAlign = 'center';
+        ctx.font = `italic 500 ${Math.max(16, Math.round(w * 0.025))}px Georgia, serif`;
+        ctx.fillText('Close-Up · 01', 0, sh / 2 + 38);
+        ctx.restore();
+
+        // Front main polaroid
+        const mw = Math.round(w * 0.84), mh = Math.round(h * 0.84);
+        ctx.save();
+        ctx.translate(ow * 0.40, oh * 0.50); ctx.rotate(-0.045);
+        ctx.shadowColor = 'rgba(0,0,0,0.20)'; ctx.shadowBlur = 32; ctx.shadowOffsetY = 12;
+        ctx.fillStyle = '#ffffff';
+        frameRoundRect(ctx, -mw / 2 - 28, -mh / 2 - 28, mw + 56, mh + 112, 8); ctx.fill();
+        ctx.restore();
+        ctx.save();
+        ctx.translate(ow * 0.40, oh * 0.50); ctx.rotate(-0.045);
+        drawFramedArtwork(ctx, srcCanvas, -mw / 2, -mh / 2, mw, mh, 2, false);
+        ctx.fillStyle = '#18181b'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.font = `600 ${Math.max(18, Math.round(w * 0.032))}px "Inter", "PingFang SC", sans-serif`;
+        ctx.fillText(caption, 0, mh / 2 + 44);
+        ctx.restore();
+        return wrapTilt(out);
+      }
+
+      // ---- iOS Phone Lock Frame ----
+      if (frame === 'phoneLock') {
+        const bezel = Math.round(w * 0.042);
+        out.width = w + bezel * 2; out.height = h + bezel * 2;
+        ctx = out.getContext('2d');
+        ctx.fillStyle = '#18181b';
+        frameRoundRect(ctx, 0, 0, out.width, out.height, Math.round(w * 0.095)); ctx.fill();
+        const rad = Math.round(w * 0.068);
+        drawFramedArtwork(ctx, srcCanvas, bezel, bezel, w, h, rad, false);
+
+        ctx.save();
+        frameRoundRect(ctx, bezel, bezel, w, h, rad); ctx.clip();
+        const grad = ctx.createLinearGradient(0, bezel, 0, bezel + h * 0.28);
+        grad.addColorStop(0, 'rgba(0,0,0,0.40)'); grad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = grad; ctx.fillRect(bezel, bezel, w, h * 0.28);
+        const iw = Math.round(w * 0.26), ih = Math.round(w * 0.042);
+        ctx.fillStyle = '#09090b';
+        frameRoundRect(ctx, out.width / 2 - iw / 2, bezel + Math.round(w * 0.024), iw, ih, 999); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.94)'; ctx.textAlign = 'center';
+        ctx.font = `600 ${Math.round(w * 0.032)}px "Inter", "PingFang SC", sans-serif`;
+        ctx.fillText('12月22日 星期二', out.width / 2, bezel + h * 0.105);
+        ctx.font = `700 ${Math.round(w * 0.13)}px "Inter", sans-serif`;
+        ctx.fillText('09:41', out.width / 2, bezel + h * 0.205);
+
+        // Frosted notification card at bottom
+        const nw = Math.round(w * 0.88), nh = Math.round(w * 0.125);
+        const nx = (out.width - nw) / 2, ny = bezel + h - nh - Math.round(w * 0.068);
+        frameRoundRect(ctx, nx, ny, nw, nh, Math.round(nh * 0.34));
+        ctx.fillStyle = 'rgba(255,255,255,0.28)'; ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.58)'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = '#ffffff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        ctx.font = `600 ${Math.round(nh * 0.20)}px "Inter", sans-serif`;
+        ctx.fillText('ARTWORK · NOW', nx + 28, ny + nh * 0.34);
+        ctx.font = `700 ${Math.round(nh * 0.26)}px "Inter", "PingFang SC", sans-serif`;
+        ctx.fillText(caption, nx + 28, ny + nh * 0.68);
+        ctx.restore();
+        return wrapTilt(out);
+      }
+
+      // ---- Triptych Collage ----
+      if (frame === 'triptychCollage') {
+        const pad = Math.round(w * 0.046), gap = Math.round(w * 0.022);
+        const rightW = Math.round(w * 0.56);
+        const footH = Math.round(Math.max(w * 0.10, 76));
+        out.width = pad * 2 + w + gap + rightW;
+        out.height = pad * 2 + h + footH;
+        ctx = out.getContext('2d');
+        ctx.fillStyle = '#f8f8f9'; ctx.fillRect(0, 0, out.width, out.height);
+        drawFramedArtwork(ctx, srcCanvas, pad, pad, w, h, 14, false);
+        const cellH = Math.round((h - gap) / 2), rx = pad + w + gap;
+        drawSubCrop(ctx, srcCanvas, 0.5, focusY, 2.15, rx, pad, rightW, cellH, 14);
+        drawSubCrop(ctx, srcCanvas, 0.52, Math.min(0.85, focusY + 0.32), 1.9, rx, pad + cellH + gap, rightW, h - cellH - gap, 14);
+        ctx.fillStyle = '#18181b'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        ctx.font = `600 ${Math.max(18, Math.round(w * 0.032))}px "Inter", "PingFang SC", sans-serif`;
+        ctx.fillText(caption, pad, pad + h + footH * 0.52);
+        ctx.fillStyle = '#71717a'; ctx.textAlign = 'right';
+        ctx.font = `500 ${Math.max(13, Math.round(w * 0.020))}px "Inter", sans-serif`;
+        ctx.fillText('TRIPTYCH ARCHIVE', out.width - pad, pad + h + footH * 0.52);
+        return wrapTilt(out);
+      }
+
+      // ---- Magazine Cover ----
+      if (frame === 'magazineCover') {
+        const ps = Math.round(w * 0.075), pt = Math.round(w * 0.135), pb = Math.round(w * 0.145);
+        out.width = w + ps * 2; out.height = h + pt + pb;
+        ctx = out.getContext('2d');
+        ctx.fillStyle = '#fbfaf8'; ctx.fillRect(0, 0, out.width, out.height);
+        ctx.fillStyle = '#18181b'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+        ctx.font = `700 ${Math.round(w * 0.068)}px Georgia, serif`;
+        ctx.fillText('ARCHIVE', ps, pt * 0.62);
+        ctx.fillStyle = '#71717a'; ctx.textAlign = 'right';
+        ctx.font = `600 ${Math.round(w * 0.022)}px "Inter", sans-serif`;
+        ctx.fillText('ISSUE 09 · VISUAL EDITION', out.width - ps, pt * 0.56);
+        ctx.strokeStyle = '#18181b'; ctx.lineWidth = Math.max(2, w * 0.003);
+        ctx.beginPath(); ctx.moveTo(ps, pt * 0.78); ctx.lineTo(out.width - ps, pt * 0.78); ctx.stroke();
+        drawFramedArtwork(ctx, srcCanvas, ps, pt, w, h, 2, false);
+        ctx.fillStyle = '#18181b'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        ctx.font = `600 ${Math.round(w * 0.032)}px "Inter", "PingFang SC", sans-serif`;
+        ctx.fillText(caption, ps, pt + h + pb * 0.52);
+        return wrapTilt(out);
+      }
+
+      // ---- Gallery Matte ----
+      if (frame === 'galleryMatte') {
+        const outer = Math.round(w * 0.032), mat = Math.round(w * 0.10), bot = Math.round(w * 0.15);
+        out.width = w + (outer + mat) * 2; out.height = h + outer * 2 + mat + bot;
+        ctx = out.getContext('2d');
+        ctx.fillStyle = '#18181b'; ctx.fillRect(0, 0, out.width, out.height);
+        ctx.fillStyle = '#f5f4f0'; ctx.fillRect(outer, outer, out.width - outer * 2, out.height - outer * 2);
+        const ax = outer + mat, ay = outer + mat;
+        ctx.strokeStyle = '#d4d4d8'; ctx.lineWidth = Math.max(4, w * 0.008);
+        ctx.strokeRect(ax - 3, ay - 3, w + 6, h + 6);
+        drawFramedArtwork(ctx, srcCanvas, ax, ay, w, h, 0, false);
+        const pw = Math.round(Math.min(w * 0.68, Math.max(240, caption.length * w * 0.032)));
+        const ph = Math.round(w * 0.056);
+        const px = (out.width - pw) / 2, py = ay + h + (bot - ph) / 2;
+        ctx.fillStyle = '#e4e4e7'; frameRoundRect(ctx, px, py, pw, ph, 4); ctx.fill();
+        ctx.strokeStyle = '#a1a1aa'; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.fillStyle = '#18181b'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.font = `600 ${Math.round(w * 0.025)}px "Inter", "PingFang SC", sans-serif`;
+        ctx.fillText(caption, out.width / 2, py + ph / 2);
+        return wrapTilt(out);
+      }
+
+      // ---- SNS Card (INS / 小红书百搭款) ----
+      if (frame === 'snsCard') {
+        const pad = Math.round(w * 0.05), hh = Math.round(w * 0.11), fh = Math.round(w * 0.13);
+        out.width = w + pad * 2; out.height = h + hh + fh + pad;
+        ctx = out.getContext('2d');
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, out.width, out.height);
+        const ar = Math.round(hh * 0.30);
+        ctx.save(); ctx.beginPath(); ctx.arc(pad + ar, hh * 0.55, ar, 0, Math.PI * 2); ctx.clip();
+        drawSubCrop(ctx, srcCanvas, 0.5, focusY, 2.0, pad, hh * 0.55 - ar, ar * 2, ar * 2);
+        ctx.restore();
+        ctx.fillStyle = '#18181b'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        ctx.font = `600 ${Math.round(w * 0.031)}px "Inter", "PingFang SC", sans-serif`;
+        ctx.fillText(caption, pad + ar * 2.5, hh * 0.55);
+        drawFramedArtwork(ctx, srcCanvas, pad, hh, w, h, Math.round(w * 0.022), false);
+        ctx.fillStyle = '#18181b'; ctx.font = `600 ${Math.round(w * 0.030)}px "Inter", sans-serif`;
+        ctx.fillText('♡ 1.2w    ○ 328    ▷ 860', pad, hh + h + fh * 0.44);
+        ctx.fillStyle = '#71717a'; ctx.font = `500 ${Math.round(w * 0.022)}px "Inter", sans-serif`;
+        ctx.fillText('#Illustration  #OriginalArt  #Showcase', pad, hh + h + fh * 0.78);
+        return wrapTilt(out);
+      }
+
+      // ---- 35mm Film Strip ----
+      if (frame === 'filmStrip') {
+        const sw = Math.round(w * 0.095), tb = Math.round(w * 0.062);
+        out.width = w + sw * 2; out.height = h + tb * 2;
+        ctx = out.getContext('2d');
+        ctx.fillStyle = '#111113'; ctx.fillRect(0, 0, out.width, out.height);
+        drawFramedArtwork(ctx, srcCanvas, sw, tb, w, h, 2, false);
+        const hw = Math.round(sw * 0.42), hh = Math.round(hw * 0.68), step = Math.round(hh * 2.1);
+        ctx.fillStyle = '#e4e4e7';
+        for (let y = tb; y < out.height - tb; y += step) {
+          frameRoundRect(ctx, sw * 0.28, y, hw, hh, 4); ctx.fill();
+          frameRoundRect(ctx, out.width - sw * 0.7, y, hw, hh, 4); ctx.fill();
+        }
+        ctx.fillStyle = '#d4d4d8'; ctx.font = `600 ${Math.round(w * 0.022)}px ui-monospace, monospace`;
+        ctx.textAlign = 'left'; ctx.fillText('PORTRA 400 · 24A', sw, tb * 0.62);
+        ctx.textAlign = 'right'; ctx.fillText(caption, out.width - sw, out.height - tb * 0.36);
+        return wrapTilt(out);
+      }
+
+      return srcCanvas;
     }
 
     function drawRoundedImage(ctx, img, x, y, w, h, r, fit) {
@@ -2239,9 +3117,21 @@
 
     const pc = $('previewCanvas');
     pc.addEventListener('pointerdown', (e) => {
-      if (!state.eraserActive || state.workMode !== 'single') return;
-      state.isDrawingErase = true;
-      paintEraseAt(e.clientX, e.clientY);
+      if (state.eraserActive && state.workMode === 'single') {
+        state.isDrawingErase = true;
+        paintEraseAt(e.clientX, e.clientY);
+        return;
+      }
+      if ($('frameType').value !== 'none' && hasImage()) {
+        state.isPanningFrame = true;
+        state.panStart = {
+          x: e.clientX,
+          y: e.clientY,
+          ox: Number($('frameOffsetX').value),
+          oy: Number($('frameOffsetY').value),
+        };
+        pc.style.cursor = 'grabbing';
+      }
     });
     window.addEventListener('pointermove', (e) => {
       if (state.eraserActive) {
@@ -2253,8 +3143,24 @@
         cur.style.height = sz + 'px';
       }
       if (state.isDrawingErase) paintEraseAt(e.clientX, e.clientY);
+      if (state.isPanningFrame) {
+        const rect = pc.getBoundingClientRect();
+        const dxPct = ((e.clientX - state.panStart.x) / Math.max(120, rect.width)) * 110;
+        const dyPct = ((e.clientY - state.panStart.y) / Math.max(120, rect.height)) * 110;
+        const nx = Math.max(-50, Math.min(50, Math.round(state.panStart.ox + dxPct)));
+        const ny = Math.max(-50, Math.min(50, Math.round(state.panStart.oy + dyPct)));
+        $('frameOffsetX').value = nx; $('frameOffsetXVal').textContent = nx + '%';
+        $('frameOffsetY').value = ny; $('frameOffsetYVal').textContent = ny + '%';
+        renderPreview();
+      }
     });
-    window.addEventListener('pointerup', () => { state.isDrawingErase = false; });
+    window.addEventListener('pointerup', () => {
+      state.isDrawingErase = false;
+      if (state.isPanningFrame) {
+        state.isPanningFrame = false;
+        pc.style.cursor = '';
+      }
+    });
 
     // Presets
     const presets = {
@@ -2281,6 +3187,7 @@
         $('rgbShift').value = p.rgbShift;
         $('rgbShiftVal').textContent = p.rgbShift + 'px';
         $('frameType').value = p.frameType;
+        syncFramePickButtons();
         renderPreview();
       };
     });
@@ -2310,6 +3217,33 @@
     bindVal('noiseLevel', 'noiseLevelVal', '%');
     bindVal('rgbShift', 'rgbShiftVal', 'px');
     bindVal('collageFocusY', 'collageFocusYVal', '%');
+    bindVal('frameZoom', 'frameZoomVal', '%');
+    bindVal('frameOffsetX', 'frameOffsetXVal', '%');
+    bindVal('frameOffsetY', 'frameOffsetYVal', '%');
+    $('frameAutoCover').addEventListener('change', renderPreview);
+    $('btnFrameResetFit').onclick = () => {
+      $('frameAutoCover').checked = true;
+      $('frameZoom').value = 100; $('frameZoomVal').textContent = '100%';
+      $('frameOffsetX').value = 0; $('frameOffsetXVal').textContent = '0%';
+      $('frameOffsetY').value = 0; $('frameOffsetYVal').textContent = '0%';
+      renderPreview();
+      showToast('已恢复默认自动放大居中');
+    };
+    const syncFramePickButtons = () => {
+      const cur = $('frameType').value;
+      document.querySelectorAll('.frame-pick-btn').forEach(b => {
+        b.classList.toggle('layout-card-active', b.dataset.framePick === cur);
+      });
+    };
+    document.querySelectorAll('.frame-pick-btn').forEach(btn => {
+      btn.onclick = () => {
+        $('frameType').value = btn.dataset.framePick;
+        syncFramePickButtons();
+        renderPreview();
+      };
+    });
+    $('frameType').addEventListener('change', syncFramePickButtons);
+    syncFramePickButtons();
     bindVal('stitchGap', 'stitchGapVal', 'px', v => state.stitch.gap = Number(v));
     bindVal('stitchPadding', 'stitchPaddingVal', 'px', v => state.stitch.padding = Number(v));
     bindVal('stitchRadius', 'stitchRadiusVal', 'px', v => state.stitch.radius = Number(v));
