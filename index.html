@@ -1249,9 +1249,9 @@
           <div>
             <label for="exportFormat" class="block text-[11px] font-medium ui-text-secondary mb-1">导出格式</label>
             <select id="exportFormat" class="ui-select w-full px-2 py-2 text-xs">
-              <option value="image/jpeg">JPG (无 Alpha 隐写)</option>
-              <option value="image/png">PNG (无损·已抹 tEXt)</option>
-              <option value="image/webp">WebP (高清高压缩)</option>
+              <option value="image/jpeg">JPG (无隐写·自动白底)</option>
+              <option value="image/png">PNG (支持透明·无损)</option>
+              <option value="image/webp">WebP (支持透明·小体积)</option>
             </select>
           </div>
           <div>
@@ -1262,6 +1262,11 @@
               <option value="0.7">70% 轻量预览</option>
             </select>
           </div>
+        </div>
+
+        <div id="exportAlphaHint" class="hidden ui-subcard px-3 py-2 flex items-center justify-between gap-2 text-[11px] ui-text-secondary">
+          <span>当前预览为透明底，JPG 会自动垫白底。</span>
+          <button id="btnSwitchPng" type="button" class="ui-btn-secondary shrink-0 px-2 py-1 rounded-md text-[11px] font-medium">改用 PNG</button>
         </div>
 
         <div class="flex flex-col gap-2 pt-1">
@@ -2978,6 +2983,11 @@
         pipC.classList.toggle('canvas-pan-lock', $('frameType').value !== 'none' && hasImage());
       }
       updateMobilePipVisibility();
+      const alphaHint = $('exportAlphaHint');
+      if (alphaHint) {
+        const showHint = isFloatingFrame && $('exportFormat') && $('exportFormat').value === 'image/jpeg';
+        alphaHint.classList.toggle('hidden', !showHint);
+      }
 
       $('imageCountBadge').textContent = `${state.images.length} 张`;
       $('stitchSelectedBadge').textContent = `已选 ${state.images.filter(i => i.selected).length} / ${state.images.length} 张`;
@@ -3486,6 +3496,13 @@
     bindVal('frameOffsetX', 'frameOffsetXVal', '%');
     bindVal('frameOffsetY', 'frameOffsetYVal', '%');
     $('frameAutoCover').addEventListener('change', renderPreview);
+    if ($('btnSwitchPng')) {
+      $('btnSwitchPng').addEventListener('click', () => {
+        $('exportFormat').value = 'image/png';
+        renderPreview();
+        showToast('已切换为 PNG（支持透明底导出）');
+      });
+    }
     $('btnFrameResetFit').onclick = () => {
       $('frameAutoCover').checked = true;
       $('frameZoom').value = 100; $('frameZoomVal').textContent = '100%';
@@ -3518,7 +3535,7 @@
       'customWmLayout', 'customWmCombine', 'customWmTintEnabled', 'customWmColor', 'customWmSourceBg',
       'stampType', 'stampPos', 'patEnabled', 'patBlendMode', 'patType',
       'customPatLayout', 'customPatTintEnabled', 'customPatColor', 'customPatSourceBg',
-      'eraseIncludePattern', 'frameType', 'frameCaption', 'frameTilt', 'frameTransparentBg'
+      'eraseIncludePattern', 'frameType', 'frameCaption', 'frameTilt', 'frameTransparentBg', 'exportFormat'
     ].forEach(id => {
       $(id).addEventListener('change', renderPreview);
       if ($(id).type === 'text') $(id).addEventListener('input', renderPreview);
