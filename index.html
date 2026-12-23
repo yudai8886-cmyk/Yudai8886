@@ -1216,6 +1216,17 @@
 
           <div class="ui-subcard p-3 flex items-center justify-between gap-2">
             <div>
+              <div class="text-xs font-medium ui-text-primary">透明底色（去外层灰底）</div>
+              <div class="text-[11px] ui-text-muted">橱窗 / 手账 / 双拍立得 / 倾斜框生效</div>
+            </div>
+            <label class="ui-switch shrink-0">
+              <input id="frameTransparentBg" type="checkbox" checked />
+              <span class="ui-switch-track"></span>
+            </label>
+          </div>
+
+          <div class="ui-subcard p-3 flex items-center justify-between gap-2">
+            <div>
               <div class="text-xs font-medium ui-text-primary">画框微倾斜 (-2.5°)</div>
               <div class="text-[11px] ui-text-muted">轻盈悬浮展示在背景上</div>
             </div>
@@ -1924,6 +1935,7 @@
       const handleMatch = caption.match(/@[A-Za-z0-9_.一-龥]+/);
       const shortHandle = handleMatch ? handleMatch[0] : (caption.length > 14 ? caption.slice(0, 14) : caption);
       const tilt = $('frameTilt').checked;
+      const transparentBg = $('frameTransparentBg') ? $('frameTransparentBg').checked : true;
       const focusY = Number($('collageFocusY').value) / 100;
       const w = srcCanvas.width, h = srcCanvas.height;
 
@@ -1935,9 +1947,13 @@
         const tc = document.createElement('canvas');
         tc.width = tw; tc.height = th;
         const tctx = tc.getContext('2d');
-        tctx.fillStyle = '#ececef';
-        tctx.fillRect(0, 0, tw, th);
-        drawDotGrid(tctx, tw, th, 22, 'rgba(24,24,27,0.06)');
+        if (transparentBg) {
+          tctx.clearRect(0, 0, tw, th);
+        } else {
+          tctx.fillStyle = '#ececef';
+          tctx.fillRect(0, 0, tw, th);
+          drawDotGrid(tctx, tw, th, 22, 'rgba(24,24,27,0.06)');
+        }
         tctx.save();
         tctx.translate(tw / 2, th / 2);
         tctx.rotate((-2.5 * Math.PI) / 180);
@@ -2086,10 +2102,14 @@
         out.width = ow; out.height = oh;
         ctx = out.getContext('2d');
 
-        // Soft studio gray backdrop with dot grid
-        ctx.fillStyle = '#e7e7ea';
-        ctx.fillRect(0, 0, ow, oh);
-        drawDotGrid(ctx, ow, oh, 20, 'rgba(24,24,27,0.08)');
+        // Optional transparent backdrop or soft studio gray dot-grid
+        if (transparentBg) {
+          ctx.clearRect(0, 0, ow, oh);
+        } else {
+          ctx.fillStyle = '#e7e7ea';
+          ctx.fillRect(0, 0, ow, oh);
+          drawDotGrid(ctx, ow, oh, 20, 'rgba(24,24,27,0.08)');
+        }
 
         // Main macOS-like window shell
         const wx = 54, wy = 46, ww = ow - 108, wh = oh - 92;
@@ -2237,7 +2257,7 @@
         ctx.fillStyle = '#18181b';
         ctx.font = '600 16px "Inter", sans-serif';
         ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-        ctx.fillText(shortHandle.slice(0, 14), ix + 58, iy + 30);
+        ctx.fillText(shortHandle.length > 18 ? shortHandle.slice(0, 17) + '…' : shortHandle, ix + 58, iy + 30);
         ctx.textAlign = 'right'; ctx.fillStyle = '#71717a';
         ctx.fillText('•••', ix + iw - 18, iy + 30);
 
@@ -2356,17 +2376,19 @@
         out.width = ow; out.height = oh;
         ctx = out.getContext('2d');
 
-        // Versatile warm cream-white dot-grid paper
-        ctx.fillStyle = '#faf9f7';
-        ctx.fillRect(0, 0, ow, oh);
-        drawDotGrid(ctx, ow, oh, 26, 'rgba(120,113,108,0.10)');
-
-        // Subtle decorative crosses in background
-        ctx.strokeStyle = 'rgba(120,113,108,0.14)';
-        ctx.lineWidth = 2;
-        [[190, 145], [960, 195], [160, 860], [990, 890]].forEach(([x, y]) => {
-          ctx.beginPath(); ctx.moveTo(x - 6, y - 6); ctx.lineTo(x + 6, y + 6); ctx.moveTo(x + 6, y - 6); ctx.lineTo(x - 6, y + 6); ctx.stroke();
-        });
+        // Optional transparent backdrop or warm cream-white dot-grid paper
+        if (transparentBg) {
+          ctx.clearRect(0, 0, ow, oh);
+        } else {
+          ctx.fillStyle = '#faf9f7';
+          ctx.fillRect(0, 0, ow, oh);
+          drawDotGrid(ctx, ow, oh, 26, 'rgba(120,113,108,0.10)');
+          ctx.strokeStyle = 'rgba(120,113,108,0.14)';
+          ctx.lineWidth = 2;
+          [[190, 145], [960, 195], [160, 860], [990, 890]].forEach(([x, y]) => {
+            ctx.beginPath(); ctx.moveTo(x - 6, y - 6); ctx.lineTo(x + 6, y + 6); ctx.moveTo(x + 6, y - 6); ctx.lineTo(x - 6, y + 6); ctx.stroke();
+          });
+        }
 
         // Top oval label "Cherish my art"
         ctx.save();
@@ -2471,7 +2493,7 @@
         ctx.fillStyle = '#3f3f46';
         ctx.font = '600 15px "Inter", "PingFang SC", sans-serif';
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(`✦ ${shortHandle.slice(0, 14)}`, 240, 289);
+        ctx.fillText(`✦ ${shortHandle.length > 18 ? shortHandle.slice(0, 17) + '…' : shortHandle}`, 240, 289);
 
         // Signature script at bottom right
         ctx.fillStyle = '#18181b';
@@ -2549,9 +2571,13 @@
         const ow = Math.round(w * 1.44), oh = Math.round(h * 1.26);
         out.width = ow; out.height = oh;
         ctx = out.getContext('2d');
-        ctx.fillStyle = '#ececef';
-        ctx.fillRect(0, 0, ow, oh);
-        drawDotGrid(ctx, ow, oh, 24, 'rgba(24,24,27,0.06)');
+        if (transparentBg) {
+          ctx.clearRect(0, 0, ow, oh);
+        } else {
+          ctx.fillStyle = '#ececef';
+          ctx.fillRect(0, 0, ow, oh);
+          drawDotGrid(ctx, ow, oh, 24, 'rgba(24,24,27,0.06)');
+        }
 
         // Back tilted close-up polaroid
         const sw = Math.round(w * 0.68), sh = Math.round(h * 0.68);
@@ -2588,41 +2614,123 @@
         return wrapTilt(out);
       }
 
-      // ---- iOS Phone Lock Frame ----
+      // ---- iOS / iPadOS Lock Screen Frame (responsive aspect-safe layout) ----
       if (frame === 'phoneLock') {
-        const bezel = Math.round(w * 0.042);
-        out.width = w + bezel * 2; out.height = h + bezel * 2;
+        const unit = Math.min(w, h);
+        const bezel = Math.round(unit * 0.032);
+        const outerRad = Math.round(unit * 0.095);
+        const screenRad = Math.max(8, outerRad - bezel);
+        out.width = w + bezel * 2;
+        out.height = h + bezel * 2;
         ctx = out.getContext('2d');
+
+        // Sleek dark anodized frame shell with subtle inner rim
         ctx.fillStyle = '#18181b';
-        frameRoundRect(ctx, 0, 0, out.width, out.height, Math.round(w * 0.095)); ctx.fill();
-        const rad = Math.round(w * 0.068);
-        drawFramedArtwork(ctx, srcCanvas, bezel, bezel, w, h, rad, false);
+        frameRoundRect(ctx, 0, 0, out.width, out.height, outerRad);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+        ctx.lineWidth = Math.max(1.5, Math.round(unit * 0.003));
+        frameRoundRect(ctx, 1, 1, out.width - 2, out.height - 2, outerRad);
+        ctx.stroke();
+
+        // Artwork screen
+        drawFramedArtwork(ctx, srcCanvas, bezel, bezel, w, h, screenRad, false);
 
         ctx.save();
-        frameRoundRect(ctx, bezel, bezel, w, h, rad); ctx.clip();
-        const grad = ctx.createLinearGradient(0, bezel, 0, bezel + h * 0.28);
-        grad.addColorStop(0, 'rgba(0,0,0,0.40)'); grad.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = grad; ctx.fillRect(bezel, bezel, w, h * 0.28);
-        const iw = Math.round(w * 0.26), ih = Math.round(w * 0.042);
-        ctx.fillStyle = '#09090b';
-        frameRoundRect(ctx, out.width / 2 - iw / 2, bezel + Math.round(w * 0.024), iw, ih, 999); ctx.fill();
-        ctx.fillStyle = 'rgba(255,255,255,0.94)'; ctx.textAlign = 'center';
-        ctx.font = `600 ${Math.round(w * 0.032)}px "Inter", "PingFang SC", sans-serif`;
-        ctx.fillText('12月22日 星期二', out.width / 2, bezel + h * 0.105);
-        ctx.font = `700 ${Math.round(w * 0.13)}px "Inter", sans-serif`;
-        ctx.fillText('09:41', out.width / 2, bezel + h * 0.205);
+        frameRoundRect(ctx, bezel, bezel, w, h, screenRad);
+        ctx.clip();
 
-        // Frosted notification card at bottom
-        const nw = Math.round(w * 0.88), nh = Math.round(w * 0.125);
-        const nx = (out.width - nw) / 2, ny = bezel + h - nh - Math.round(w * 0.068);
-        frameRoundRect(ctx, nx, ny, nw, nh, Math.round(nh * 0.34));
-        ctx.fillStyle = 'rgba(255,255,255,0.28)'; ctx.fill();
-        ctx.strokeStyle = 'rgba(255,255,255,0.58)'; ctx.lineWidth = 2; ctx.stroke();
-        ctx.fillStyle = '#ffffff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-        ctx.font = `600 ${Math.round(nh * 0.20)}px "Inter", sans-serif`;
-        ctx.fillText('ARTWORK · NOW', nx + 28, ny + nh * 0.34);
-        ctx.font = `700 ${Math.round(nh * 0.26)}px "Inter", "PingFang SC", sans-serif`;
-        ctx.fillText(caption, nx + 28, ny + nh * 0.68);
+        // Soft top & bottom legibility gradients
+        const topGrad = ctx.createLinearGradient(0, bezel, 0, bezel + h * 0.36);
+        topGrad.addColorStop(0, 'rgba(0,0,0,0.34)');
+        topGrad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = topGrad;
+        ctx.fillRect(bezel, bezel, w, h * 0.36);
+
+        const botGrad = ctx.createLinearGradient(0, bezel + h * 0.72, 0, bezel + h);
+        botGrad.addColorStop(0, 'rgba(0,0,0,0)');
+        botGrad.addColorStop(1, 'rgba(0,0,0,0.30)');
+        ctx.fillStyle = botGrad;
+        ctx.fillRect(bezel, bezel + h * 0.72, w, h * 0.28);
+
+        // Dynamic Island centered cleanly at top
+        const iw = Math.round(Math.min(w * 0.28, unit * 0.29));
+        const ih = Math.round(unit * 0.044);
+        const ix = out.width / 2 - iw / 2;
+        const iy = bezel + Math.round(unit * 0.022);
+        ctx.fillStyle = '#09090b';
+        frameRoundRect(ctx, ix, iy, iw, ih, 999);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.14)';
+        ctx.beginPath();
+        ctx.arc(ix + iw - ih * 0.55, iy + ih / 2, Math.max(2, ih * 0.14), 0, Math.PI * 2);
+        ctx.fill();
+
+        // Non-overlapping Date & Clock strictly positioned below Dynamic Island
+        const dateFont = Math.max(12, Math.round(unit * 0.032));
+        const clockFont = Math.max(36, Math.round(unit * 0.132));
+        const dateY = iy + ih + Math.round(unit * 0.036);
+        const clockY = dateY + Math.round(dateFont * 1.38);
+
+        ctx.save();
+        ctx.shadowColor = 'rgba(0,0,0,0.28)';
+        ctx.shadowBlur = Math.round(unit * 0.022);
+        ctx.shadowOffsetY = Math.round(unit * 0.004);
+        ctx.fillStyle = 'rgba(255,255,255,0.96)';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.font = `600 ${dateFont}px "Inter", "PingFang SC", sans-serif`;
+        ctx.fillText('12月22日 星期二', out.width / 2, dateY);
+        ctx.font = `700 ${clockFont}px "Inter", -apple-system, sans-serif`;
+        ctx.fillText('09:41', out.width / 2, clockY);
+        ctx.restore();
+
+        // Sleek compact frosted notification pill above home indicator
+        const barW = Math.round(Math.min(w * 0.34, unit * 0.36));
+        const barH = Math.max(4, Math.round(unit * 0.008));
+        const barY = bezel + h - barH - Math.round(unit * 0.018);
+
+        const nw = Math.round(Math.min(w * 0.86, unit * 1.05));
+        const nh = Math.round(unit * 0.122);
+        const nx = (out.width - nw) / 2;
+        const ny = barY - nh - Math.round(unit * 0.032);
+        const nRad = Math.round(nh * 0.28);
+
+        frameRoundRect(ctx, nx, ny, nw, nh, nRad);
+        ctx.fillStyle = 'rgba(24,24,27,0.48)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+        ctx.lineWidth = Math.max(1.2, Math.round(unit * 0.0022));
+        ctx.stroke();
+
+        // Mini rounded artwork icon inside notification card
+        const avSize = Math.round(nh * 0.64);
+        const avX = nx + Math.round(nh * 0.18);
+        const avY = ny + (nh - avSize) / 2;
+        drawSubCrop(ctx, srcCanvas, 0.5, focusY, 1.35, avX, avY, avSize, avSize, Math.round(avSize * 0.22));
+
+        // Notification text with crisp hierarchy
+        const tx = avX + avSize + Math.round(nh * 0.18);
+        const maxTextW = nx + nw - tx - Math.round(nh * 0.20);
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = 'rgba(255,255,255,0.72)';
+        ctx.font = `600 ${Math.max(10, Math.round(nh * 0.19))}px "Inter", sans-serif`;
+        ctx.fillText('ARTWORK · NOW', tx, ny + nh * 0.34);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `600 ${Math.max(12, Math.round(nh * 0.25))}px "Inter", "PingFang SC", sans-serif`;
+        let capText = caption;
+        while (capText.length > 4 && ctx.measureText(capText).width > maxTextW) {
+          capText = capText.slice(0, -2) + '…';
+        }
+        ctx.fillText(capText, tx, ny + nh * 0.68);
+
+        // Subtle iOS Home Indicator
+        ctx.fillStyle = 'rgba(255,255,255,0.86)';
+        frameRoundRect(ctx, out.width / 2 - barW / 2, barY, barW, barH, 999);
+        ctx.fill();
+
         ctx.restore();
         return wrapTilt(out);
       }
@@ -2850,6 +2958,13 @@
       pc.height = result.height;
       pc.getContext('2d').drawImage(result, 0, 0);
 
+      // Remove rectangular CSS shadow for transparent floating frames (doublePolaroid / tilt)
+      const ft = $('frameType').value;
+      const tBg = $('frameTransparentBg') ? $('frameTransparentBg').checked : true;
+      const isFloatingFrame = !state.compareOriginal && ((tBg && ['doublePolaroid', 'desktopWindow', 'scrapbookPolaroid'].includes(ft)) || (ft !== 'none' && $('frameTilt').checked && tBg));
+      pc.classList.toggle('shadow-lg', !isFloatingFrame);
+      pc.classList.toggle('rounded-lg', !isFloatingFrame);
+
       // Lock touch scroll when panning frame or erasing
       const shouldLockTouch = (state.eraserActive && state.workMode === 'single') || ($('frameType').value !== 'none' && hasImage());
       pc.classList.toggle('canvas-pan-lock', shouldLockTouch);
@@ -3019,7 +3134,12 @@
         const c = document.createElement('canvas');
         c.width = Math.round(t.canvas.width * scale);
         c.height = Math.round(t.canvas.height * scale);
-        c.getContext('2d').drawImage(t.canvas, 0, 0, c.width, c.height);
+        const ectx = c.getContext('2d');
+        if (fmt === 'image/jpeg') {
+          ectx.fillStyle = '#ffffff';
+          ectx.fillRect(0, 0, c.width, c.height);
+        }
+        ectx.drawImage(t.canvas, 0, 0, c.width, c.height);
         const blob = await new Promise(res => c.toBlob(res, fmt, 0.94));
         if (blob) out.push({ name: t.name, blob, url: URL.createObjectURL(blob) });
       }
@@ -3398,7 +3518,7 @@
       'customWmLayout', 'customWmCombine', 'customWmTintEnabled', 'customWmColor', 'customWmSourceBg',
       'stampType', 'stampPos', 'patEnabled', 'patBlendMode', 'patType',
       'customPatLayout', 'customPatTintEnabled', 'customPatColor', 'customPatSourceBg',
-      'eraseIncludePattern', 'frameType', 'frameCaption', 'frameTilt'
+      'eraseIncludePattern', 'frameType', 'frameCaption', 'frameTilt', 'frameTransparentBg'
     ].forEach(id => {
       $(id).addEventListener('change', renderPreview);
       if ($(id).type === 'text') $(id).addEventListener('input', renderPreview);
